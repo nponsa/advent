@@ -18,6 +18,8 @@ en:{
   tapToOpen:'Tap the present to open it', opensOn:'This present opens on {d} December. Come back then!',
   cardDay:'Day {d}',
   song:'Song', tradition:'Tradition', recipe:'Recipe', challenge:'Challenge', film:'Movie night', message:'A message for you',
+  poem:'Within this room, on a winter’s night,\nTwenty-four secrets hide in sight.\nAmong the branches, beneath the glow,\nLie Christmas stories from long ago.',
+  introGo:'Enter the room',
   askTitle:'Hi! What’s your name?', askSub:'So Nil knows who found what.', askPlaceholder:'Your name', askGo:'Let’s go',
   installBtn:'📲 Install app', installLead:'Play it as an app on your phone:',
   installInApp:'To get it as an app, open this page in {browser}: tap the menu (⋯ or ⋮) and choose “Open in browser”.',

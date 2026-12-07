@@ -130,6 +130,10 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 .ask-card input:focus{outline:2px solid #a8322e;outline-offset:1px}
 .ask-card button{font:inherit;font-size:17px;min-height:46px;padding:8px 26px;border:0;border-radius:999px;background:#a8322e;color:#fff7e6;cursor:pointer;position:relative}
 .ask-card button:hover{background:#8e2724}
+/* the poem shown once, after choosing the language */
+#intro .ask-card{width:min(100%,440px);padding-left:16px;padding-right:16px}
+.ask-card .intro-poem{font:italic 600 clamp(16px,4.3vw,22px)/1.6 "Cormorant Garamond",Georgia,serif;color:#7a2a20;white-space:pre-line;margin:4px 0 18px;position:relative}
+.intro-star{display:block;color:#c9a24a;font-size:20px;line-height:1;margin:0 0 12px;position:relative}
 /* language page (first visit) and the small flag button that reopens it */
 .lang{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(8,18,12,.84);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .lang[hidden]{display:none}
@@ -197,6 +201,13 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 <button type="submit" data-i18n="askGo">Let&rsquo;s go</button>
 </form>
 </div>
+<div class="ask" id="intro" hidden>
+<div class="ask-card" role="dialog" aria-label="Welcome">
+<span class="intro-star" aria-hidden="true">&#10022;</span>
+<p class="intro-poem" data-i18n="poem"></p>
+<button type="button" id="introgo" data-i18n="introGo">Enter the room</button>
+</div>
+</div>
 <div class="lang" id="lang" hidden>
 <div class="lang-card" role="dialog" aria-labelledby="langh">
 <h2 id="langh"><span lang="ca">Tria la llengua</span><span lang="en">Choose your language</span><span lang="zh-Hant-TW">選擇語言</span><span lang="fr">Choisis ta langue</span></h2>
@@ -214,10 +225,10 @@ function t(k,v){let s=(T[L()]&&T[L()][k])||T.en[k]||k;if(v)for(const x in v)s=s.
 const pick=v=>v&&typeof v==='object'?(v[L()]||v.en||''):(v||'');   // a days.js field can be a string or {en,ca,zh,fr}
 let flagN=0;
 function flag(c){const i=++flagN;return {
-  ca:'<svg viewBox="0 0 27 18" preserveAspectRatio="none" aria-hidden="true"><rect width="27" height="18" fill="#FCDD09"/><path d="M0 3h27M0 7h27M0 11h27M0 15h27" stroke="#DA121A" stroke-width="2"/></svg>',
-  en:'<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="uks'+i+'"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="ukt'+i+'"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#uks'+i+')"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukt'+i+')" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>',
-  zh:'<svg viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true"><rect width="240" height="160" fill="#FE0000"/><rect width="120" height="80" fill="#000095"/><polygon points="60.0,10.0 64.1,24.5 75.0,14.0 71.3,28.7 86.0,25.0 75.5,35.9 90.0,40.0 75.5,44.1 86.0,55.0 71.3,51.3 75.0,66.0 64.1,55.5 60.0,70.0 55.9,55.5 45.0,66.0 48.7,51.3 34.0,55.0 44.5,44.1 30.0,40.0 44.5,35.9 34.0,25.0 48.7,28.7 45.0,14.0 55.9,24.5" fill="#fff"/><circle cx="60" cy="40" r="17" fill="#000095"/><circle cx="60" cy="40" r="15" fill="#fff"/></svg>',
-  fr:'<svg viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg>'
+  ca:'<svg viewBox="0 0 27 18" preserveAspectRatio="none" aria-hidden="true"><rect width="27" height="18" fill="#FADA4A"/><path d="M0 3h27M0 7h27M0 11h27M0 15h27" stroke="#BA2A1E" stroke-width="2"/></svg>',
+  en:'<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="uks'+i+'"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="ukt'+i+'"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#uks'+i+')"><path d="M0 0v30h60V0z" fill="#0A2176"/><path d="M0 0l60 30m0-30L0 30" stroke="#F5F5F5" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukt'+i+')" stroke="#BA2D31" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#F5F5F5" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#BA2D31" stroke-width="6"/></g></svg>',
+  zh:'<svg viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true"><rect width="240" height="160" fill="#E23222"/><rect width="120" height="80" fill="#0202A2"/><polygon points="60.0,10.0 64.1,24.5 75.0,14.0 71.3,28.7 86.0,25.0 75.5,35.9 90.0,40.0 75.5,44.1 86.0,55.0 71.3,51.3 75.0,66.0 64.1,55.5 60.0,70.0 55.9,55.5 45.0,66.0 48.7,51.3 34.0,55.0 44.5,44.1 30.0,40.0 44.5,35.9 34.0,25.0 48.7,28.7 45.0,14.0 55.9,24.5" fill="#fff"/><circle cx="60" cy="40" r="17" fill="#0202A2"/><circle cx="60" cy="40" r="15" fill="#fff"/></svg>',
+  fr:'<svg viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#0E2A86"/><rect x="1" width="1" height="2" fill="#F6F6F6"/><rect x="2" width="1" height="2" fill="#CA2D25"/></svg>'
 }[c]}
 const W=__W__,H=__H__,SPOTS=__SPOTS__,NS='http://www.w3.org/2000/svg';
 const stage=document.getElementById('stage'),ov=document.getElementById('ov'),glows=document.getElementById('glows'),nums=document.getElementById('nums'),fx=document.getElementById('fx');
@@ -390,8 +401,13 @@ function applyLang(){
   LANGS.forEach(([c,name])=>{const b=document.createElement('button');b.type='button';b.className='flag';b.dataset.l=c;b.lang=HTML_LANG[c];
     b.innerHTML=flag(c)+'<span>'+name+'</span>';
     b.addEventListener('click',()=>{const changed=c!==lang;lang=c;try{localStorage.setItem('advent-lang',c)}catch(e){}
-      page.hidden=true;applyLang();if(changed)log('language',0,c);if(needName&&!who)ask.hidden=false});
+      page.hidden=true;applyLang();if(changed)log('language',0,c);afterLang()});
     flags.appendChild(b)});
+  const intro=document.getElementById('intro');
+  let seen=false;try{seen=localStorage.getItem('advent-intro')==='1'}catch(e){}
+  const nameNext=()=>{if(needName&&!who)ask.hidden=false};
+  function afterLang(){if(seen)return nameNext();intro.hidden=false;document.getElementById('introgo').focus()}
+  document.getElementById('introgo').addEventListener('click',()=>{intro.hidden=true;seen=true;try{localStorage.setItem('advent-intro','1')}catch(e){}nameNext()});
   const open=first=>{langx.hidden=first;page.hidden=false};
   document.getElementById('langb').addEventListener('click',()=>open(false));
   langx.addEventListener('click',()=>{page.hidden=true});
