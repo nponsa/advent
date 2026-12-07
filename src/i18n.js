@@ -1,5 +1,5 @@
-// Interface texts in each language. Only English is filled in for now:
-// any text missing in ca / zh / fr automatically falls back to English.
+// Interface texts in each language (English, Catalan, Traditional Chinese, French).
+// Any text missing in a language automatically falls back to English.
 // {d} = day number, {n} = how many found, {share} = the Share icon, {browser} = Safari or Chrome.
 // The present texts themselves live in days.js (a field can later be {en:'…', ca:'…', zh:'…', fr:'…'}).
 const LANGS=[['ca','Català'],['en','English'],['zh','繁體中文'],['fr','Français']];
@@ -28,7 +28,73 @@ en:{
   installAndroid:'Get it as an app: open the browser menu ⋮ and choose “Install app” or “Add to Home screen”.',
   close:'Close', language:'Language'
 },
-ca:{},
-zh:{},
-fr:{}
+ca:{
+  title:'La caça de l’Advent',
+  sub:'Hi ha 24 números amagats en aquesta sala. Toca’n un quan el trobis.',
+  showAll:'Mostra tots els números', hideAll:'Amaga els números', hint:'Dona’m una pista', reset:'Torna a començar',
+  count:'{n} de 24 trobats', allFound:'Els has trobat tots 24!',
+  foundToast:'Has trobat el dia {d}!', dayToast:'Dia {d}',
+  noneLeft:'Has trobat tots els dies oberts! Torna demà.', around:'El número {d} és per aquí…',
+  zoomOut:'Allunya', hiddenNumber:'Número amagat',
+  back:'← Torna a la sala', giftTitle:'Dia {d}: un regal per a tu', notYet:'Encara no…',
+  opensTag:'S’obre el {d} de des.', openPresent:'Obre el regal',
+  tapToOpen:'Toca el regal per obrir-lo', opensOn:'Aquest regal s’obrirà el {d} de desembre. Torna-hi aquell dia!',
+  cardDay:'Dia {d}', prevPage:'Pàgina anterior', nextPage:'Pàgina següent',
+  song:'Cançó', tradition:'Tradició', recipe:'Recepta', challenge:'Repte', film:'Nit de cinema', message:'Un missatge per a tu',
+  poem:'En aquesta sala, una nit d’hivern gelat,\nvint-i-quatre secrets s’amaguen al teu costat.\nEntre les branques, sota la llum daurada,\ndormen nadales d’una època passada.',
+  introGo:'Entra a la sala',
+  askTitle:'Hola! Com et dius?', askSub:'Perquè en Nil sàpiga qui ha trobat què.', askPlaceholder:'El teu nom', askGo:'Som-hi!',
+  installBtn:'📲 Instal·la l’aplicació', installLead:'Fes-la servir com una aplicació al mòbil:',
+  installInApp:'Per tenir-la com a aplicació, obre aquesta pàgina a {browser}: toca el menú (⋯ o ⋮) i tria «Obre al navegador».',
+  installIos:'Per tenir-la com a aplicació, toca {share} Comparteix i després «Afegeix a la pantalla d’inici».',
+  installIosBar:'Per tenir-la com a aplicació, toca {share} Comparteix a la barra d’adreces i després «Afegeix a la pantalla d’inici».',
+  installAndroid:'Per tenir-la com a aplicació, obre el menú ⋮ del navegador i tria «Instal·la l’aplicació» o «Afegeix a la pantalla d’inici».',
+  close:'Tanca', language:'Llengua'
+},
+zh:{
+  title:'聖誕倒數尋寶',
+  sub:'這個房間裡藏了 24 個數字，找到了就點一下。',
+  showAll:'顯示所有數字', hideAll:'隱藏數字', hint:'給我一點提示', reset:'重新開始',
+  count:'已找到 {n} / 24', allFound:'24 個全部找到了！',
+  foundToast:'找到第 {d} 天了！', dayToast:'第 {d} 天',
+  noneLeft:'已開放的日子都找到了！明天再來吧。', around:'數字 {d} 就在這附近…',
+  zoomOut:'縮小', hiddenNumber:'隱藏的數字',
+  back:'← 回到房間', giftTitle:'第 {d} 天：送你的禮物', notYet:'還沒到喔…',
+  opensTag:'12月{d}日開啟', openPresent:'打開禮物',
+  tapToOpen:'點一下禮物來打開', opensOn:'這份禮物 12 月 {d} 日才能打開，到時候再來吧！',
+  cardDay:'第 {d} 天', prevPage:'上一頁', nextPage:'下一頁',
+  song:'歌曲', tradition:'傳統', recipe:'食譜', challenge:'挑戰', film:'電影之夜', message:'給你的話',
+  poem:'冬夜裡，在這個房間，\n二十四個秘密藏在眼前。\n枝葉之間，暖光閃耀，\n古老的聖誕故事等你尋找。',
+  introGo:'走進房間',
+  askTitle:'嗨！你叫什麼名字？', askSub:'讓 Nil 知道誰找到了什麼。', askPlaceholder:'你的名字', askGo:'出發吧！',
+  installBtn:'📲 安裝 App', installLead:'在手機上當作 App 來玩：',
+  installInApp:'想當作 App 使用，請用 {browser} 開啟這個頁面：點選單（⋯ 或 ⋮），再選「用瀏覽器開啟」。',
+  installIos:'加入成 App：點 {share} 分享，再選「加入主畫面」。',
+  installIosBar:'加入成 App：點網址列的 {share} 分享，再選「加入主畫面」。',
+  installAndroid:'加入成 App：打開瀏覽器選單 ⋮，選「安裝應用程式」或「加到主畫面」。',
+  close:'關閉', language:'語言'
+},
+fr:{
+  title:'La chasse de l’Avent',
+  sub:'24 numéros sont cachés dans cette pièce. Touches-en un quand tu le trouves.',
+  showAll:'Afficher tous les numéros', hideAll:'Cacher les numéros', hint:'Donne-moi un indice', reset:'Recommencer',
+  count:'{n} sur 24 trouvés', allFound:'Tu les as tous trouvés !',
+  foundToast:'Jour {d} trouvé !', dayToast:'Jour {d}',
+  noneLeft:'Tu as trouvé tous les jours ouverts ! Reviens demain.', around:'Le numéro {d} est par ici…',
+  zoomOut:'Zoom arrière', hiddenNumber:'Numéro caché',
+  back:'← Retour à la pièce', giftTitle:'Jour {d} : un cadeau pour toi', notYet:'Pas encore…',
+  opensTag:'S’ouvre le {d} déc.', openPresent:'Ouvrir le cadeau',
+  tapToOpen:'Touche le cadeau pour l’ouvrir', opensOn:'Ce cadeau s’ouvrira le {d} décembre. Reviens ce jour-là !',
+  cardDay:'Jour {d}', prevPage:'Page précédente', nextPage:'Page suivante',
+  song:'Chanson', tradition:'Tradition', recipe:'Recette', challenge:'Défi', film:'Soirée cinéma', message:'Un message pour toi',
+  poem:'Dans cette pièce, par une nuit d’hiver,\nvingt-quatre secrets se cachent à découvert.\nParmi les branches, dans l’éclat scintillant,\ndorment des contes de Noël d’antan.',
+  introGo:'Entrer dans la pièce',
+  askTitle:'Salut ! Comment tu t’appelles ?', askSub:'Pour que Nil sache qui a trouvé quoi.', askPlaceholder:'Ton prénom', askGo:'C’est parti !',
+  installBtn:'📲 Installer l’appli', installLead:'Utilise-la comme une appli sur ton téléphone :',
+  installInApp:'Pour l’installer comme une appli, ouvre cette page dans {browser} : touche le menu (⋯ ou ⋮) et choisis « Ouvrir dans le navigateur ».',
+  installIos:'Pour l’installer comme une appli, touche {share} Partager, puis « Sur l’écran d’accueil ».',
+  installIosBar:'Pour l’installer comme une appli, touche {share} Partager dans la barre d’adresse, puis « Sur l’écran d’accueil ».',
+  installAndroid:'Pour l’installer comme une appli, ouvre le menu ⋮ du navigateur et choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+  close:'Fermer', language:'Langue'
+}
 };

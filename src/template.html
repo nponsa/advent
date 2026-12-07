@@ -131,6 +131,9 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 .stamp .sign{font:italic 700 26px/1 "Cormorant Garamond",Georgia,serif;color:#7a2a20;text-align:right;margin:0}
 .st-btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:#a8322e;color:#fff7e6;text-decoration:none;font-size:16px}
 .st-btn:hover{background:#8e2724}
+button.st-btn{border:0;font:inherit;font-size:16px;cursor:pointer}
+.stamp em{font-style:italic}
+.stamp .st-poem{font:italic 600 clamp(19px,4.6vw,23px)/1.5 "Cormorant Garamond",Georgia,serif;color:#7a2a20}
 .tap{color:var(--muted);text-align:center;margin:22px 0 0;min-height:1.5em}
 .conf{position:absolute;left:50%;top:45%;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:conf 1.4s ease-out forwards}
 /* name box shown on the first visit (only when tracking is on) */
@@ -237,7 +240,7 @@ __I18N__
 let lang='';try{lang=localStorage.getItem('advent-lang')||''}catch(e){}if(!T[lang])lang='';
 const L=()=>lang||'en';
 function t(k,v){let s=(T[L()]&&T[L()][k])||T.en[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s}
-const pick=v=>v&&typeof v==='object'?(v[L()]||v.en||''):(v||'');   // a days.js field can be a string or {en,ca,zh,fr}
+const pick=v=>v&&typeof v==='object'?(L() in v?v[L()]:(v.en||'')):(v||'');   // a days.js field can be a string or {en,ca,zh,fr}
 // flags are served as <img> (SVG data), because forced dark modes (Samsung Internet) recolour drawings in the page but leave images alone
 let flagN=0;
 function flag(c){const i=++flagN;const svg={
@@ -327,40 +330,49 @@ function isOpen(d){if(peek)return true;const n=new Date(),y=n.getFullYear();retu
 let opened=new Set();try{opened=new Set(JSON.parse(localStorage.getItem('advent-opened')||'[]'))}catch(e){}
 const ICON={song:'<path d="M18 34V10l20-4v24"/><circle cx="13" cy="34" r="5"/><circle cx="33" cy="30" r="5"/>',tradition:'<path d="M24 5l5.6 11.6 12.8 1.8-9.3 9 2.2 12.7L24 34l-11.3 6.1 2.2-12.7-9.3-9 12.8-1.8z"/>',recipe:'<path d="M8 16h24v14a10 10 0 0 1-10 10h-4A10 10 0 0 1 8 30z"/><path d="M32 20h3a5 5 0 0 1 0 10h-3"/><path d="M15 5c-2 3 2 4 0 7M22 5c-2 3 2 4 0 7"/>',challenge:'<path d="M24 40S7 30 7 18a8.5 8.5 0 0 1 17-3 8.5 8.5 0 0 1 17 3c0 12-17 22-17 22z"/>',film:'<rect x="6" y="10" width="36" height="28" rx="3"/><path d="M6 18h36M6 30h36M14 10v8M24 10v8M34 10v8M14 30v8M24 30v8M34 30v8"/>',message:'<rect x="6" y="11" width="36" height="26" rx="3"/><path d="M7 13l17 13 17-13"/>'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<em>$1</em>');   // *words* in days.js = italics
+const linkOf=q=>/^https?:\/\//.test(q)?q:'https://www.youtube.com/results?search_query='+encodeURIComponent(q);   // q: a full link, or a YouTube search
 let cur=0;
 // long texts are split over several stamps (between sentences), measured on this screen
 let pages=[''],pg=0;
 const splitSentences=txt=>{const out=[];txt.split(/(\n+)/).forEach(ch=>{if(!ch)return;if(/^\n+$/.test(ch)){if(out.length)out[out.length-1]+=ch;return}
-  (ch.match(/[^.!?…。！？]+[.!?…。！？]+["”’)\]]*\s*|[^.!?…。！？]+$/g)||[ch]).forEach(x=>out.push(x))});return out};
+  (ch.match(/[^.!?…。！？]+[.!?…。！？]+["”’)\]*]*\s*|[^.!?…。！？]+$/g)||[ch]).forEach(x=>out.push(x))});return out};
+const NAV=(i,n,prevOff,nextOff)=>'<div class="st-nav"><button type="button" class="st-prev"'+(prevOff?' disabled':'')+' aria-label="'+esc(t('prevPage'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="st-pg">'+(n?(i+1)+' / '+n:'')+'</span><button type="button" class="st-next"'+(nextOff?' disabled':'')+' aria-label="'+esc(t('nextPage'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>';
 function cardHTML(d,i){
-  const D=DAYS[d],n=pages.length,last=i===n-1;
+  const D=DAYS[d],n=pages.length,last=i===n-1,G=D.gift;
+  if(i===-1)return '<span class="st-day">'+d+'</span><div class="st-top"><svg viewBox="0 0 48 48" aria-hidden="true">'+ICON[D.t]+'</svg><span class="st-lab">'+esc(t('cardDay',{d}))+' · '+esc(t(D.t))+'</span></div>'
+    +'<h2>'+esc(pick(G.title))+'</h2><p class="st-poem">'+fmt(pick(G.poem))+'</p>'+(pick(G.text)?'<p class="st-text">'+fmt(pick(G.text))+'</p>':'')+NAV(0,0,false,true);
   return '<span class="st-day">'+d+'</span><div class="st-top"><svg viewBox="0 0 48 48" aria-hidden="true">'+ICON[D.t]+'</svg><span class="st-lab">'+esc(t('cardDay',{d}))+' · '+esc(t(D.t))+'</span></div>'
     +(i===0?'<h2>'+esc(pick(D.title))+'</h2>':'')
-    +'<p class="st-text">'+esc(pages[i]||'')+'</p>'
-    +(last&&pick(D.q)?'<a class="st-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(pick(D.q))+'">'+esc(pick(D.btn))+' &rarr;</a>':'')
+    +'<p class="st-text">'+fmt(pages[i]||'')+'</p>'
+    +(last&&pick(D.q)?'<a class="st-btn" target="_blank" rel="noopener" href="'+esc(linkOf(pick(D.q)))+'">'+esc(pick(D.btn))+' &rarr;</a>':'')
+    +(last&&G?'<button type="button" class="st-btn st-gift">'+esc(pick(G.btn))+' &rarr;</button>':'')
     +(last&&pick(D.sign)?'<p class="sign">'+esc(pick(D.sign))+'</p>':'')
-    +(n>1?'<div class="st-nav"><button type="button" class="st-prev"'+(i===0?' disabled':'')+' aria-label="'+esc(t('prevPage'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="st-pg">'+(i+1)+' / '+n+'</span><button type="button" class="st-next"'+(last?' disabled':'')+' aria-label="'+esc(t('nextPage'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>':'');
+    +(n>1?NAV(i,n,i===0,last):'');
 }
 function paginate(d){
   const txt=pick(DAYS[d].text).trim(),L=Math.max(160,Math.min(320,innerHeight*.34));
   card.style.minHeight='';pages=[txt];card.innerHTML=cardHTML(d,0);
   const p=card.querySelector('.st-text'),h2=card.querySelector('h2');
   let budget=L-(h2?h2.offsetHeight:0)+48;
-  if(p.offsetHeight<=budget)return;
+  const fit=()=>{if(!DAYS[d].gift)return;let mx=0;for(let i=-1;i<pages.length;i++){card.innerHTML=cardHTML(d,i);mx=Math.max(mx,card.offsetHeight)}card.style.minHeight=mx+'px'};
+  if(p.offsetHeight<=budget){fit();return}
   pages=[];let acc='';
-  for(const x of splitSentences(txt)){p.textContent=(acc+x).trim();if(p.offsetHeight>budget&&acc){pages.push(acc.trim());acc=x;budget=L}else acc+=x}
+  for(const x of splitSentences(txt)){p.textContent=(acc+x).trim();if(p.offsetHeight>budget&&acc){const k=acc.trimEnd().lastIndexOf('\n');   // prefer ending the stamp at a paragraph break
+    if(k>acc.length*.5){pages.push(acc.slice(0,k).trim());acc=acc.slice(k).replace(/^\s+/,'')+x}else{pages.push(acc.trim());acc=x}budget=L}else acc+=x}
   if(acc.trim())pages.push(acc.trim());
   if(pages.length>1){let mx=0;for(let i=0;i<pages.length;i++){card.innerHTML=cardHTML(d,i);mx=Math.max(mx,card.offsetHeight)}card.style.minHeight=mx+'px'}
+  fit();
 }
 function renderCard(i,dir){
   pg=i;card.innerHTML=cardHTML(cur,i);
   if(dir){card.classList.remove('st-turn');card.style.setProperty('--dir',dir);void card.offsetWidth;card.classList.add('st-turn')}
 }
-function goPage(dir){const i=pg+dir;if(i<0||i>=pages.length)return;turnPage();renderCard(i,dir);log('card-page',cur,(i+1)+'/'+pages.length)}
-card.addEventListener('click',e=>{if(e.target.closest('.st-next'))goPage(1);else if(e.target.closest('.st-prev'))goPage(-1)});
+function goPage(dir){if(pg===-1){if(dir<0){turnPage();renderCard(pages.length-1,-1)}return}const i=pg+dir;if(i<0||i>=pages.length)return;turnPage();renderCard(i,dir);log('card-page',cur,(i+1)+'/'+pages.length)}
+card.addEventListener('click',e=>{if(e.target.closest('.st-gift')){turnPage();renderCard(-1,1);log('poem',cur)}else if(e.target.closest('.st-next'))goPage(1);else if(e.target.closest('.st-prev'))goPage(-1)});
 {let sx=0,sy=0;card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-  card.addEventListener('touchend',e=>{if(pages.length<2)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)goPage(dx<0?1:-1)})}
-{let lw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{if(!gift.hidden&&cur){const k=pg;paginate(cur);renderCard(Math.min(k,pages.length-1),0)}},200)})}
+  card.addEventListener('touchend',e=>{if(pages.length<2&&pg!==-1)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)goPage(dx<0?1:-1)})}
+{let lw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{if(!gift.hidden&&cur){const k=pg;paginate(cur);renderCard(k===-1?-1:Math.min(k,pages.length-1),0)}},200)})}
 if(document.fonts)document.fonts.ready.then(()=>{if(!gift.hidden&&cur){paginate(cur);renderCard(0,0)}});
 function showGift(d){
   cur=d;const D=DAYS[d],open=isOpen(d);
@@ -378,7 +390,7 @@ function unwrap(){
   const cols=['#ffd54a','#cf3f48','#2f8a4c','#fbf3e2','#4a7fc1'];
   for(let i=0;i<36;i++){const c=document.createElement('span');c.className='conf';c.style.background=cols[i%5];const a=rnd(0,6.28),r=rnd(120,260);c.style.setProperty('--x',Math.cos(a)*r+'px');c.style.setProperty('--y',Math.sin(a)*r-60+'px');c.style.setProperty('--r',rnd(-540,540)+'deg');area.appendChild(c);setTimeout(()=>c.remove(),1500)}
 }
-pres.addEventListener('click',unwrap);card.addEventListener('click',e=>{if(e.target.closest('.st-btn'))log('youtube',cur)});pres.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();unwrap()}});
+pres.addEventListener('click',unwrap);card.addEventListener('click',e=>{if(e.target.closest('a.st-btn'))log('youtube',cur)});pres.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();unwrap()}});
 document.getElementById('back').addEventListener('click',()=>{turnPage();location.hash='room'});
 function showRoom(){
   if(gift.hidden){stage.classList.remove('zoom');return}
