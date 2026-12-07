@@ -63,8 +63,9 @@ html = (html.replace('__DAYS__', (SRC / 'days.js').read_text())
             .replace('__TRACK__', json.dumps(TRACK_URL)))
 (OUT / 'index.html').write_text(html)
 
-# background sound (fire crackling), copied as is
+# sounds (fire crackling, page turn), copied as is
 (OUT / 'fireplace.mp3').write_bytes((ASSETS / 'fireplace.mp3').read_bytes())
+(OUT / 'page-turn.mp3').write_bytes((ASSETS / 'page-turn.mp3').read_bytes())   # played when changing page
 
 # manifest (makes it installable)
 (OUT / 'manifest.webmanifest').write_text((SRC / 'manifest.webmanifest').read_text())

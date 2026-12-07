@@ -267,7 +267,7 @@ SPOTS.forEach(p=>{
   if(found.has(p.d))g.classList.add('found');
   const hit=()=>{
     if(stage.classList.contains('zoom'))return;
-    const first=!found.has(p.d);found.add(p.d);g.classList.add('found');save();count();burst(p.x,p.y);log('found',p.d,(first?'first':'again')+', '+Math.round((Date.now()-t0)/1000)+'s after opening');
+    turnPage();const first=!found.has(p.d);found.add(p.d);g.classList.add('found');save();count();burst(p.x,p.y);log('found',p.d,(first?'first':'again')+', '+Math.round((Date.now()-t0)/1000)+'s after opening');
     toast.textContent=first?t('foundToast',{d:p.d}):t('dayToast',{d:p.d});toast.classList.add('on');clearTimeout(hit.t);hit.t=setTimeout(()=>toast.classList.remove('on'),1600);
     setTimeout(()=>{inner.style.transformOrigin=(p.x/W*100)+'% '+(p.y/H*100)+'%';stage.classList.add('zoom');setTimeout(()=>{location.hash='day-'+p.d},750)},650);
   };
@@ -334,7 +334,7 @@ function unwrap(){
   for(let i=0;i<36;i++){const c=document.createElement('span');c.className='conf';c.style.background=cols[i%5];const a=rnd(0,6.28),r=rnd(120,260);c.style.setProperty('--x',Math.cos(a)*r+'px');c.style.setProperty('--y',Math.sin(a)*r-60+'px');c.style.setProperty('--r',rnd(-540,540)+'deg');area.appendChild(c);setTimeout(()=>c.remove(),1500)}
 }
 pres.addEventListener('click',unwrap);card.addEventListener('click',e=>{if(e.target.closest('.st-btn'))log('youtube',cur)});pres.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();unwrap()}});
-document.getElementById('back').addEventListener('click',()=>{location.hash='room'});
+document.getElementById('back').addEventListener('click',()=>{turnPage();location.hash='room'});
 function showRoom(){
   if(gift.hidden){stage.classList.remove('zoom');return}
   gift.hidden=true;room.hidden=false;stage.classList.add('instant','zoom');void stage.offsetWidth;stage.classList.remove('instant');
@@ -369,6 +369,11 @@ stage.addEventListener('dblclick',e=>e.preventDefault());
 zout.addEventListener('click',e=>{e.stopPropagation();zs=1;zx=0;zy=0;applyZ(true)});
 const zRO=new ResizeObserver(()=>applyZ(false));zRO.observe(stage);
 let reTip=()=>{};
+// page-turn sound, played through Web Audio so it mixes over the fire
+const AC=window.AudioContext||window.webkitAudioContext;let ac=null,turnBuf=null;
+try{ac=AC?new AC():null}catch(e){}
+if(ac)fetch('page-turn.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{turnBuf=buf}).catch(()=>{});
+function turnPage(){if(!ac||!turnBuf)return;if(ac.state!=='running')ac.resume().catch(()=>{});const s=ac.createBufferSource();s.buffer=turnBuf;s.connect(ac.destination);s.start()}
 // install helper: Android/Chrome get a real button; iPhone gets a Share tip; in-app browsers (LINE, Instagram…) get "open in browser"
 {
   const inst=document.getElementById('inst'),instt=document.getElementById('instt'),instb=document.getElementById('instb'),ua=navigator.userAgent;
@@ -412,7 +417,7 @@ function applyLang(){
   let seen=false;try{seen=localStorage.getItem('advent-intro')==='1'}catch(e){}
   const nameNext=()=>{if(needName&&!who)ask.hidden=false};
   function afterLang(){if(seen)return nameNext();intro.hidden=false;document.getElementById('introgo').focus()}
-  document.getElementById('introgo').addEventListener('click',()=>{intro.hidden=true;seen=true;try{localStorage.setItem('advent-intro','1')}catch(e){}nameNext()});
+  document.getElementById('introgo').addEventListener('click',()=>{turnPage();intro.hidden=true;seen=true;try{localStorage.setItem('advent-intro','1')}catch(e){}nameNext()});
   const open=first=>{langx.hidden=first;page.hidden=false};
   document.getElementById('langb').addEventListener('click',()=>open(false));
   langx.addEventListener('click',()=>{page.hidden=true});
@@ -423,9 +428,8 @@ function applyLang(){
 {
   const a=document.getElementById('fire');let started=false;
   const play=()=>{const p=a.play();return p&&p.then?p:Promise.resolve()};
-  const tryStart=()=>{if(started)return;play().then(()=>{started=true;EV.forEach(ev=>document.removeEventListener(ev,tryStart,true))}).catch(()=>{})};
-  const EV=['touchend','click','keydown'];
-  EV.forEach(ev=>document.addEventListener(ev,tryStart,true));
+  const tryStart=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(started)return;play().then(()=>{started=true}).catch(()=>{})};
+  ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,tryStart,true));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)a.pause();else if(started)play().catch(()=>{})});
 }
 applyLang();
