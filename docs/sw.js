@@ -1,4 +1,4 @@
-const C='advent-d5d1726487';  // filled in by build.py
+const C='advent-4f3c47c555';  // filled in by build.py
 const FILES=['./','index.html','scene.jpg','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});

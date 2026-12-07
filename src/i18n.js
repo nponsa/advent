@@ -16,7 +16,7 @@ en:{
   back:'← Back to the room', giftTitle:'Day {d}: a present for you', notYet:'Not yet…',
   opensTag:'Opens {d} Dec', openPresent:'Open the present',
   tapToOpen:'Tap the present to open it', opensOn:'This present opens on {d} December. Come back then!',
-  cardDay:'Day {d}',
+  cardDay:'Day {d}', prevPage:'Previous page', nextPage:'Next page',
   song:'Song', tradition:'Tradition', recipe:'Recipe', challenge:'Challenge', film:'Movie night', message:'A message for you',
   poem:'Within this room, on a winter’s night,\nTwenty-four secrets hide in sight.\nAmong the branches, beneath the glow,\nLie Christmas stories from long ago.',
   introGo:'Enter the room',

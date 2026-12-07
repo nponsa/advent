@@ -108,6 +108,17 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 .opened .lid{transform:translate(-50%,-190%) rotate(-40deg);opacity:0}
 .opened .body,.opened .tag{opacity:0;transform:translateY(40px) scale(.9);transition:.6s .3s}
 .stamp{position:relative;width:min(100%,540px);background:#fbf3e2;color:#2b1a0e;border:11px dotted var(--bg);padding:26px 26px 28px;box-shadow:0 20px 50px rgba(0,0,0,.45);opacity:0;transform:translateY(60px) scale(.85);transition:opacity .6s .5s,transform .7s .5s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+.stamp{display:flex;flex-direction:column}
+.st-btn{align-self:flex-start}
+/* long texts continue on more stamps: ‹ 1 / 2 › under the text */
+.st-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:auto;padding-top:6px;position:relative}
+.st-nav button{width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid #c9a24a;background:#fff7e6;color:#7a2a20;cursor:pointer;display:grid;place-items:center}
+.st-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.st-nav button:disabled{opacity:.25;cursor:default}
+.st-nav button:focus-visible{outline:2px solid #a8322e;outline-offset:2px}
+.st-pg{font-size:14px;color:#7a5a3a;min-width:3.2em}
+.stamp.st-turn{animation:stturn .45s ease}
+@keyframes stturn{from{opacity:.15;transform:translateX(calc(var(--dir,1) * 28px)) rotateY(calc(var(--dir,1) * -10deg))}to{opacity:1;transform:none}}
 .stamp::before{content:"";position:absolute;inset:6px;border:1.5px solid #c9a24a;pointer-events:none}
 .opened .stamp{opacity:1;transform:none;pointer-events:auto}
 .instant .stamp,.instant .lid,.instant .body,.instant .tag{transition:none}
@@ -317,12 +328,46 @@ let opened=new Set();try{opened=new Set(JSON.parse(localStorage.getItem('advent-
 const ICON={song:'<path d="M18 34V10l20-4v24"/><circle cx="13" cy="34" r="5"/><circle cx="33" cy="30" r="5"/>',tradition:'<path d="M24 5l5.6 11.6 12.8 1.8-9.3 9 2.2 12.7L24 34l-11.3 6.1 2.2-12.7-9.3-9 12.8-1.8z"/>',recipe:'<path d="M8 16h24v14a10 10 0 0 1-10 10h-4A10 10 0 0 1 8 30z"/><path d="M32 20h3a5 5 0 0 1 0 10h-3"/><path d="M15 5c-2 3 2 4 0 7M22 5c-2 3 2 4 0 7"/>',challenge:'<path d="M24 40S7 30 7 18a8.5 8.5 0 0 1 17-3 8.5 8.5 0 0 1 17 3c0 12-17 22-17 22z"/>',film:'<rect x="6" y="10" width="36" height="28" rx="3"/><path d="M6 18h36M6 30h36M14 10v8M24 10v8M34 10v8M14 30v8M24 30v8M34 30v8"/>',message:'<rect x="6" y="11" width="36" height="26" rx="3"/><path d="M7 13l17 13 17-13"/>'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cur=0;
+// long texts are split over several stamps (between sentences), measured on this screen
+let pages=[''],pg=0;
+const splitSentences=txt=>{const out=[];txt.split(/(\n+)/).forEach(ch=>{if(!ch)return;if(/^\n+$/.test(ch)){if(out.length)out[out.length-1]+=ch;return}
+  (ch.match(/[^.!?…。！？]+[.!?…。！？]+["”’)\]]*\s*|[^.!?…。！？]+$/g)||[ch]).forEach(x=>out.push(x))});return out};
+function cardHTML(d,i){
+  const D=DAYS[d],n=pages.length,last=i===n-1;
+  return '<span class="st-day">'+d+'</span><div class="st-top"><svg viewBox="0 0 48 48" aria-hidden="true">'+ICON[D.t]+'</svg><span class="st-lab">'+esc(t('cardDay',{d}))+' · '+esc(t(D.t))+'</span></div>'
+    +(i===0?'<h2>'+esc(pick(D.title))+'</h2>':'')
+    +'<p class="st-text">'+esc(pages[i]||'')+'</p>'
+    +(last&&pick(D.q)?'<a class="st-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(pick(D.q))+'">'+esc(pick(D.btn))+' &rarr;</a>':'')
+    +(last&&pick(D.sign)?'<p class="sign">'+esc(pick(D.sign))+'</p>':'')
+    +(n>1?'<div class="st-nav"><button type="button" class="st-prev"'+(i===0?' disabled':'')+' aria-label="'+esc(t('prevPage'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="st-pg">'+(i+1)+' / '+n+'</span><button type="button" class="st-next"'+(last?' disabled':'')+' aria-label="'+esc(t('nextPage'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>':'');
+}
+function paginate(d){
+  const txt=pick(DAYS[d].text).trim(),L=Math.max(160,Math.min(320,innerHeight*.34));
+  card.style.minHeight='';pages=[txt];card.innerHTML=cardHTML(d,0);
+  const p=card.querySelector('.st-text'),h2=card.querySelector('h2');
+  let budget=L-(h2?h2.offsetHeight:0)+48;
+  if(p.offsetHeight<=budget)return;
+  pages=[];let acc='';
+  for(const x of splitSentences(txt)){p.textContent=(acc+x).trim();if(p.offsetHeight>budget&&acc){pages.push(acc.trim());acc=x;budget=L}else acc+=x}
+  if(acc.trim())pages.push(acc.trim());
+  if(pages.length>1){let mx=0;for(let i=0;i<pages.length;i++){card.innerHTML=cardHTML(d,i);mx=Math.max(mx,card.offsetHeight)}card.style.minHeight=mx+'px'}
+}
+function renderCard(i,dir){
+  pg=i;card.innerHTML=cardHTML(cur,i);
+  if(dir){card.classList.remove('st-turn');card.style.setProperty('--dir',dir);void card.offsetWidth;card.classList.add('st-turn')}
+}
+function goPage(dir){const i=pg+dir;if(i<0||i>=pages.length)return;turnPage();renderCard(i,dir);log('card-page',cur,(i+1)+'/'+pages.length)}
+card.addEventListener('click',e=>{if(e.target.closest('.st-next'))goPage(1);else if(e.target.closest('.st-prev'))goPage(-1)});
+{let sx=0,sy=0;card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  card.addEventListener('touchend',e=>{if(pages.length<2)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)goPage(dx<0?1:-1)})}
+{let lw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{if(!gift.hidden&&cur){const k=pg;paginate(cur);renderCard(Math.min(k,pages.length-1),0)}},200)})}
+if(document.fonts)document.fonts.ready.then(()=>{if(!gift.hidden&&cur){paginate(cur);renderCard(0,0)}});
 function showGift(d){
   cur=d;const D=DAYS[d],open=isOpen(d);
   room.hidden=true;gift.hidden=false;window.scrollTo(0,0);
   area.classList.remove('opened');area.classList.add('instant');pres.classList.toggle('locked',!open);
   tag.textContent=open?d:t('opensTag',{d});document.getElementById('gh').textContent=open?t('giftTitle',{d}):t('notYet');
-  card.innerHTML='<span class="st-day">'+d+'</span><div class="st-top"><svg viewBox="0 0 48 48" aria-hidden="true">'+ICON[D.t]+'</svg><span class="st-lab">'+esc(t('cardDay',{d}))+' · '+esc(t(D.t))+'</span></div><h2>'+esc(pick(D.title))+'</h2><p>'+esc(pick(D.text))+'</p>'+(pick(D.q)?'<a class="st-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(pick(D.q))+'">'+esc(pick(D.btn))+' &rarr;</a>':'')+(pick(D.sign)?'<p class="sign">'+esc(pick(D.sign))+'</p>':'');
+  paginate(d);renderCard(0,0);
   if(open&&opened.has(d)){area.classList.add('opened');tap.textContent=''}
   else tap.textContent=open?t('tapToOpen'):t('opensOn',{d});
   void area.offsetWidth;area.classList.remove('instant');
