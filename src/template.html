@@ -368,6 +368,7 @@ function renderCard(i,dir){
   pg=i;card.innerHTML=cardHTML(cur,i);
   if(dir){card.classList.remove('st-turn');card.style.setProperty('--dir',dir);void card.offsetWidth;card.classList.add('st-turn')}
 }
+card.addEventListener('animationend',()=>card.classList.remove('st-turn'));   // otherwise the turn replays (and flashes the hidden stamp) when the present screen is shown again
 function goPage(dir){if(pg===-1){if(dir<0){turnPage();renderCard(pages.length-1,-1)}return}const i=pg+dir;if(i<0||i>=pages.length)return;turnPage();renderCard(i,dir);log('card-page',cur,(i+1)+'/'+pages.length)}
 card.addEventListener('click',e=>{if(e.target.closest('.st-gift')){turnPage();renderCard(-1,1);log('poem',cur)}else if(e.target.closest('.st-next'))goPage(1);else if(e.target.closest('.st-prev'))goPage(-1)});
 {let sx=0,sy=0;card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -379,7 +380,7 @@ function showGift(d){
   room.hidden=true;gift.hidden=false;window.scrollTo(0,0);
   area.classList.remove('opened');area.classList.add('instant');pres.classList.toggle('locked',!open);
   tag.textContent=open?d:t('opensTag',{d});document.getElementById('gh').textContent=open?t('giftTitle',{d}):t('notYet');
-  paginate(d);renderCard(0,0);
+  card.classList.remove('st-turn');paginate(d);renderCard(0,0);
   if(open&&opened.has(d)){area.classList.add('opened');tap.textContent=''}
   else tap.textContent=open?t('tapToOpen'):t('opensOn',{d});
   void area.offsetWidth;area.classList.remove('instant');
