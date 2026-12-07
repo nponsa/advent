@@ -159,6 +159,7 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 <div class="wrap">
 <div id="room">
 <button class="lang-btn" id="langb" type="button" data-i18n-aria="language"></button>
+<audio id="fire" src="fireplace.mp3" loop preload="none"></audio>
 <h1 data-i18n="title">The advent hunt</h1>
 <p class="sub" data-i18n="sub">24 numbers are hidden in this room. Tap one when you find it.</p>
 <div class="stage" id="stage">
@@ -416,6 +417,16 @@ function applyLang(){
   document.getElementById('langb').addEventListener('click',()=>open(false));
   langx.addEventListener('click',()=>{page.hidden=true});
   if(!lang)open(true);
+}
+// background sound: the fire starts on the first tap (phones only allow sound after a tap) and pauses when the page is hidden.
+// No on/off button: people use their phone's own volume.
+{
+  const a=document.getElementById('fire');let started=false;
+  const play=()=>{a.volume=.6;const p=a.play();if(p)p.catch(()=>{})};
+  const first=()=>{if(started)return;started=true;play()};
+  document.addEventListener('pointerdown',first,{once:true,capture:true});
+  document.addEventListener('keydown',first,{once:true,capture:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)a.pause();else if(started)play()});
 }
 applyLang();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});

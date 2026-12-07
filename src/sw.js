@@ -4,6 +4,7 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET'||new URL(req.url).origin!==location.origin)return;
+  if(req.url.endsWith('.mp3'))return;  // sound: straight from the network (iPhone needs range requests)
   const page=req.mode==='navigate'||req.url.endsWith('.html')||req.url.endsWith('/');
   e.respondWith(caches.open(C).then(async c=>{
     if(page){

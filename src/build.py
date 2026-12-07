@@ -63,6 +63,9 @@ html = (html.replace('__DAYS__', (SRC / 'days.js').read_text())
             .replace('__TRACK__', json.dumps(TRACK_URL)))
 (OUT / 'index.html').write_text(html)
 
+# background sound (fire crackling), copied as is
+(OUT / 'fireplace.mp3').write_bytes((ASSETS / 'fireplace.mp3').read_bytes())
+
 # manifest (makes it installable)
 (OUT / 'manifest.webmanifest').write_text((SRC / 'manifest.webmanifest').read_text())
 
