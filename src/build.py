@@ -56,6 +56,7 @@ im.crop(PREVIEW_CROP).resize((1200, 630), Image.LANCZOS).save(OUT / 'og.jpg', 'J
 # page
 html = (SRC / 'template.html').read_text()
 html = (html.replace('__DAYS__', (SRC / 'days.js').read_text())
+            .replace('__I18N__', (SRC / 'i18n.js').read_text())
             .replace('__SPOTS__', json.dumps(spots))
             .replace('__W__', str(W)).replace('__H__', str(H))
             .replace('__SITE__', SITE_URL)

@@ -130,12 +130,30 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 .ask-card input:focus{outline:2px solid #a8322e;outline-offset:1px}
 .ask-card button{font:inherit;font-size:17px;min-height:46px;padding:8px 26px;border:0;border-radius:999px;background:#a8322e;color:#fff7e6;cursor:pointer;position:relative}
 .ask-card button:hover{background:#8e2724}
+/* language page (first visit) and the small flag button that reopens it */
+.lang{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(8,18,12,.84);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.lang[hidden]{display:none}
+.lang-card{position:relative;width:min(100%,420px);background:#fbf3e2;color:#2b1a0e;border:11px dotted var(--bg);padding:26px 18px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.lang-card::before{content:"";position:absolute;inset:6px;border:1.5px solid #c9a24a;pointer-events:none}
+.lang-card h2 span{display:block}
+.lang-card h2{font:700 clamp(21px,5.4vw,26px)/1.25 "Cormorant Garamond",Georgia,serif;color:#7a2a20;margin:0 0 18px;padding:0 30px}
+.flags{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+.flag{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 10px;border:1.5px solid #e2cf9f;border-radius:12px;background:#fff;color:#2b1a0e;font:16px Georgia,serif;cursor:pointer}
+.flag svg{display:block;width:100%;max-width:120px;aspect-ratio:3/2;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.flag:hover,.flag.on{border-color:#a8322e;background:#fff7e6}
+.flag:focus-visible,.lang-x:focus-visible,.lang-btn:focus-visible{outline:2px solid #a8322e;outline-offset:2px}
+.lang-x{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:#7a5a3a;font-size:18px;cursor:pointer}
+.lang-x[hidden]{display:none}
+#room{position:relative}
+.lang-btn{position:absolute;right:0;top:0;width:40px;height:40px;padding:0;border:2px solid #5b7a52;border-radius:50%;overflow:hidden;background:#1d3a28;cursor:pointer}
+.lang-btn svg{display:block;width:100%;height:100%}
 @keyframes conf{from{transform:translate(-50%,-50%) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 </style>
 <div class="wrap">
 <div id="room">
-<h1>The advent hunt</h1>
-<p class="sub">24 numbers are hidden in this room. Tap one when you find it.</p>
+<button class="lang-btn" id="langb" type="button" data-i18n-aria="language"></button>
+<h1 data-i18n="title">The advent hunt</h1>
+<p class="sub" data-i18n="sub">24 numbers are hidden in this room. Tap one when you find it.</p>
 <div class="stage" id="stage">
 <div class="pz" id="pz">
 <div class="inner" id="inner">
@@ -153,17 +171,17 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 </svg>
 </div>
 </div>
-<button class="zout" id="zout" type="button" hidden>Zoom out</button>
+<button class="zout" id="zout" type="button" hidden data-i18n="zoomOut">Zoom out</button>
 <div class="toast" id="toast"></div>
 </div>
-<div class="bar"><span id="ct">Found 0 of 24</span><button id="rv" type="button">Show all numbers</button><button id="hn" type="button">Give me a hint</button><button id="rs" type="button">Start over</button></div>
-<div class="inst" id="inst" hidden><span id="instt"></span><button id="instb" type="button" hidden>&#128242; Install app</button><button id="instx" type="button" aria-label="Close">&#10005;</button></div>
+<div class="bar"><span id="ct">Found 0 of 24</span><button id="rv" type="button">Show all numbers</button><button id="hn" type="button" data-i18n="hint">Give me a hint</button><button id="rs" type="button" data-i18n="reset">Start over</button></div>
+<div class="inst" id="inst" hidden><span id="instt"></span><button id="instb" type="button" hidden data-i18n="installBtn">&#128242; Install app</button><button id="instx" type="button" aria-label="Close" data-i18n-aria="close">&#10005;</button></div>
 </div>
 <section id="gift" hidden>
-<button id="back" class="back" type="button">&larr; Back to the room</button>
+<button id="back" class="back" type="button" data-i18n="back">&larr; Back to the room</button>
 <h2 class="gh" id="gh">A present for you</h2>
 <div class="area" id="area">
-<div class="pres" id="pres" role="button" tabindex="0" aria-label="Open the present">
+<div class="pres" id="pres" role="button" tabindex="0" aria-label="Open the present" data-i18n-aria="openPresent">
 <div class="body"></div><div class="lid"><span class="bow"></span></div><div class="tag" id="tag">1</div>
 </div>
 <article class="stamp" id="card" aria-live="polite"></article>
@@ -173,15 +191,34 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 </div>
 <div class="ask" id="ask" hidden>
 <form class="ask-card" id="askf" autocomplete="off">
-<h2>Hi! What&rsquo;s your name?</h2>
-<p>So Nil knows who found what.</p>
-<input id="askn" maxlength="40" required placeholder="Your name" aria-label="Your name" enterkeyhint="go">
-<button type="submit">Let&rsquo;s go</button>
+<h2 data-i18n="askTitle">Hi! What&rsquo;s your name?</h2>
+<p data-i18n="askSub">So Nil knows who found what.</p>
+<input id="askn" maxlength="40" required placeholder="Your name" aria-label="Your name" data-i18n-ph="askPlaceholder" data-i18n-aria="askPlaceholder" enterkeyhint="go">
+<button type="submit" data-i18n="askGo">Let&rsquo;s go</button>
 </form>
+</div>
+<div class="lang" id="lang" hidden>
+<div class="lang-card" role="dialog" aria-labelledby="langh">
+<h2 id="langh"><span lang="ca">Tria la llengua</span><span lang="en">Choose your language</span><span lang="zh-Hant-TW">選擇語言</span><span lang="fr">Choisis ta langue</span></h2>
+<div class="flags" id="flags"></div>
+<button class="lang-x" id="langx" type="button" aria-label="Close" hidden>&#10005;</button>
+</div>
 </div>
 <script>
 {
 __DAYS__
+__I18N__
+let lang='';try{lang=localStorage.getItem('advent-lang')||''}catch(e){}if(!T[lang])lang='';
+const L=()=>lang||'en';
+function t(k,v){let s=(T[L()]&&T[L()][k])||T.en[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s}
+const pick=v=>v&&typeof v==='object'?(v[L()]||v.en||''):(v||'');   // a days.js field can be a string or {en,ca,zh,fr}
+let flagN=0;
+function flag(c){const i=++flagN;return {
+  ca:'<svg viewBox="0 0 27 18" preserveAspectRatio="none" aria-hidden="true"><rect width="27" height="18" fill="#FCDD09"/><path d="M0 3h27M0 7h27M0 11h27M0 15h27" stroke="#DA121A" stroke-width="2"/></svg>',
+  en:'<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="uks'+i+'"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="ukt'+i+'"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#uks'+i+')"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukt'+i+')" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>',
+  zh:'<svg viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true"><rect width="240" height="160" fill="#FE0000"/><rect width="120" height="80" fill="#000095"/><polygon points="60.0,10.0 64.1,24.5 75.0,14.0 71.3,28.7 86.0,25.0 75.5,35.9 90.0,40.0 75.5,44.1 86.0,55.0 71.3,51.3 75.0,66.0 64.1,55.5 60.0,70.0 55.9,55.5 45.0,66.0 48.7,51.3 34.0,55.0 44.5,44.1 30.0,40.0 44.5,35.9 34.0,25.0 48.7,28.7 45.0,14.0 55.9,24.5" fill="#fff"/><circle cx="60" cy="40" r="17" fill="#000095"/><circle cx="60" cy="40" r="15" fill="#fff"/></svg>',
+  fr:'<svg viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg>'
+}[c]}
 const W=__W__,H=__H__,SPOTS=__SPOTS__,NS='http://www.w3.org/2000/svg';
 const stage=document.getElementById('stage'),ov=document.getElementById('ov'),glows=document.getElementById('glows'),nums=document.getElementById('nums'),fx=document.getElementById('fx');
 const ct=document.getElementById('ct'),toast=document.getElementById('toast'),rv=document.getElementById('rv'),rs=document.getElementById('rs');
@@ -199,15 +236,15 @@ fairy.forEach(([x,y])=>{const c=mk('circle',{cx:x,cy:y,r:9,fill:'url(#gs)',class
 let found=new Set();
 try{found=new Set(JSON.parse(localStorage.getItem('advent-found')||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem('advent-found',JSON.stringify([...found]))}catch(e){}};
-const count=()=>{ct.textContent=found.size===24?'All 24 found!':'Found '+found.size+' of 24'};
+const count=()=>{ct.textContent=found.size===24?t('allFound'):t('count',{n:found.size})};
 
 SPOTS.forEach(p=>{
-  const g=mk('g',{class:'n',tabindex:0,role:'button','aria-label':'Hidden number'});
+  const g=mk('g',{class:'n',tabindex:0,role:'button','aria-label':t('hiddenNumber')});
   g.appendChild(mk('circle',{cx:p.x,cy:p.y,r:Math.max(24,p.s*1.5),fill:'transparent'}));
   g.appendChild(mk('circle',{class:'ring',cx:p.x,cy:p.y,r:p.s*1.15}));
-  const t=mk('text',{x:p.x,y:p.y,'font-size':p.s,fill:p.c,'text-anchor':'middle','dominant-baseline':'central',transform:`rotate(${p.r} ${p.x} ${p.y})`});
-  t.setAttribute('stroke',p.o);t.setAttribute('stroke-width',Math.max(1.5,p.s*.07));t.setAttribute('stroke-opacity','.55');
-  t.textContent=p.d;g.appendChild(t);
+  const tx=mk('text',{x:p.x,y:p.y,'font-size':p.s,fill:p.c,'text-anchor':'middle','dominant-baseline':'central',transform:`rotate(${p.r} ${p.x} ${p.y})`});
+  tx.setAttribute('stroke',p.o);tx.setAttribute('stroke-width',Math.max(1.5,p.s*.07));tx.setAttribute('stroke-opacity','.55');
+  tx.textContent=p.d;g.appendChild(tx);
   const gl=mk('text',{class:'gl',x:p.x,y:p.y,'font-size':p.s,'text-anchor':'middle','dominant-baseline':'central',transform:`rotate(${p.r} ${p.x} ${p.y})`});
   gl.style.fontFamily='"Cormorant Garamond",Georgia,serif';gl.style.fontWeight='700';
   gl.style.setProperty('--g',rnd(9,16)+'s');gl.style.setProperty('--gd',-rnd(0,16)+'s');gl.textContent=p.d;g.appendChild(gl);
@@ -215,7 +252,7 @@ SPOTS.forEach(p=>{
   const hit=()=>{
     if(stage.classList.contains('zoom'))return;
     const first=!found.has(p.d);found.add(p.d);g.classList.add('found');save();count();burst(p.x,p.y);log('found',p.d,(first?'first':'again')+', '+Math.round((Date.now()-t0)/1000)+'s after opening');
-    toast.textContent=first?'Day '+p.d+' found!':'Day '+p.d;toast.classList.add('on');clearTimeout(hit.t);hit.t=setTimeout(()=>toast.classList.remove('on'),1600);
+    toast.textContent=first?t('foundToast',{d:p.d}):t('dayToast',{d:p.d});toast.classList.add('on');clearTimeout(hit.t);hit.t=setTimeout(()=>toast.classList.remove('on'),1600);
     setTimeout(()=>{inner.style.transformOrigin=(p.x/W*100)+'% '+(p.y/H*100)+'%';stage.classList.add('zoom');setTimeout(()=>{location.hash='day-'+p.d},750)},650);
   };
   g.addEventListener('click',hit);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}});
@@ -230,13 +267,13 @@ function burst(x,y){
 }
 
 document.getElementById('hn').addEventListener('click',()=>{
-  const left=SPOTS.filter(p=>!found.has(p.d)&&isOpen(p.d)).sort((a,b)=>a.d-b.d);if(!left.length){toast.textContent='You found every open day! Come back tomorrow.';toast.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toast.classList.remove('on'),2200);return}
+  const left=SPOTS.filter(p=>!found.has(p.d)&&isOpen(p.d)).sort((a,b)=>a.d-b.d);if(!left.length){toast.textContent=t('noneLeft');toast.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toast.classList.remove('on'),2200);return}
   const p=left[0],a=rnd(0,6.28),off=rnd(15,40);
   const c=mk('circle',{class:'hint',cx:p.x+Math.cos(a)*off,cy:p.y+Math.sin(a)*off,r:80});
   c.style.setProperty('--r0','95px');c.style.setProperty('--r1','70px');fx.appendChild(c);setTimeout(()=>c.remove(),3100);
-  log('hint',p.d);toast.textContent='Number '+p.d+' is around here…';toast.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toast.classList.remove('on'),1800);
+  log('hint',p.d);toast.textContent=t('around',{d:p.d});toast.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toast.classList.remove('on'),1800);
 });
-rv.addEventListener('click',()=>{const on=stage.classList.toggle('rv');rv.textContent=on?'Hide numbers':'Show all numbers';log(on?'show-all':'hide-all')});
+rv.addEventListener('click',()=>{const on=stage.classList.toggle('rv');rv.textContent=on?t('hideAll'):t('showAll');log(on?'show-all':'hide-all')});
 rs.addEventListener('click',()=>{found.clear();save();nums.querySelectorAll('.n').forEach(n=>n.classList.remove('found'));count();log('start-over')});
 
 const inner=document.getElementById('inner'),room=document.getElementById('room'),gift=document.getElementById('gift'),area=document.getElementById('area'),pres=document.getElementById('pres'),tag=document.getElementById('tag'),card=document.getElementById('card'),tap=document.getElementById('tap');
@@ -254,7 +291,7 @@ function send(keep){if(sending||!tracking()||!navigator.onLine)return;const batc
     .then(()=>writeQ(readQ().slice(batch.length))).catch(()=>{}).finally(()=>{sending=false})}
 const appMode=()=>(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'app':'browser';
 const ask=document.getElementById('ask'),askn=document.getElementById('askn'),needName=!!TRACK&&!who;
-if(needName)ask.hidden=false;
+if(needName&&lang)ask.hidden=false;
 document.getElementById('askf').addEventListener('submit',e=>{e.preventDefault();const v=askn.value.trim().slice(0,40);if(!v){askn.focus();return}
   who=v;try{localStorage.setItem('advent-who',v)}catch(err){}ask.hidden=true;log('visit',0,appMode()+', first visit')});
 window.addEventListener('online',()=>send());
@@ -262,17 +299,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function isOpen(d){if(peek)return true;const n=new Date(),y=n.getFullYear();return y>2026||(y===2026&&n.getMonth()===11&&n.getDate()>=d)}
 let opened=new Set();try{opened=new Set(JSON.parse(localStorage.getItem('advent-opened')||'[]'))}catch(e){}
 const ICON={song:'<path d="M18 34V10l20-4v24"/><circle cx="13" cy="34" r="5"/><circle cx="33" cy="30" r="5"/>',tradition:'<path d="M24 5l5.6 11.6 12.8 1.8-9.3 9 2.2 12.7L24 34l-11.3 6.1 2.2-12.7-9.3-9 12.8-1.8z"/>',recipe:'<path d="M8 16h24v14a10 10 0 0 1-10 10h-4A10 10 0 0 1 8 30z"/><path d="M32 20h3a5 5 0 0 1 0 10h-3"/><path d="M15 5c-2 3 2 4 0 7M22 5c-2 3 2 4 0 7"/>',challenge:'<path d="M24 40S7 30 7 18a8.5 8.5 0 0 1 17-3 8.5 8.5 0 0 1 17 3c0 12-17 22-17 22z"/>',film:'<rect x="6" y="10" width="36" height="28" rx="3"/><path d="M6 18h36M6 30h36M14 10v8M24 10v8M34 10v8M14 30v8M24 30v8M34 30v8"/>',message:'<rect x="6" y="11" width="36" height="26" rx="3"/><path d="M7 13l17 13 17-13"/>'};
-const LAB={song:'Song',tradition:'Tradition',recipe:'Recipe',challenge:'Challenge',film:'Movie night',message:'A message for you'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cur=0;
 function showGift(d){
   cur=d;const D=DAYS[d],open=isOpen(d);
   room.hidden=true;gift.hidden=false;window.scrollTo(0,0);
   area.classList.remove('opened');area.classList.add('instant');pres.classList.toggle('locked',!open);
-  tag.textContent=open?d:'Opens '+d+' Dec';document.getElementById('gh').textContent=open?'Day '+d+': a present for you':'Not yet…';
-  card.innerHTML='<span class="st-day">'+d+'</span><div class="st-top"><svg viewBox="0 0 48 48" aria-hidden="true">'+ICON[D.t]+'</svg><span class="st-lab">Day '+d+' · '+LAB[D.t]+'</span></div><h2>'+esc(D.title)+'</h2><p>'+esc(D.text)+'</p>'+(D.q?'<a class="st-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(D.q)+'">'+esc(D.btn)+' &rarr;</a>':'')+(D.sign?'<p class="sign">'+esc(D.sign)+'</p>':'');
+  tag.textContent=open?d:t('opensTag',{d});document.getElementById('gh').textContent=open?t('giftTitle',{d}):t('notYet');
+  card.innerHTML='<span class="st-day">'+d+'</span><div class="st-top"><svg viewBox="0 0 48 48" aria-hidden="true">'+ICON[D.t]+'</svg><span class="st-lab">'+esc(t('cardDay',{d}))+' · '+esc(t(D.t))+'</span></div><h2>'+esc(pick(D.title))+'</h2><p>'+esc(pick(D.text))+'</p>'+(pick(D.q)?'<a class="st-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(pick(D.q))+'">'+esc(pick(D.btn))+' &rarr;</a>':'')+(pick(D.sign)?'<p class="sign">'+esc(pick(D.sign))+'</p>':'');
   if(open&&opened.has(d)){area.classList.add('opened');tap.textContent=''}
-  else tap.textContent=open?'Tap the present to open it':'This present opens on '+d+' December. Come back then!';
+  else tap.textContent=open?t('tapToOpen'):t('opensOn',{d});
   void area.offsetWidth;area.classList.remove('instant');
 }
 function unwrap(){
@@ -316,6 +352,7 @@ stage.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.
 stage.addEventListener('dblclick',e=>e.preventDefault());
 zout.addEventListener('click',e=>{e.stopPropagation();zs=1;zx=0;zy=0;applyZ(true)});
 const zRO=new ResizeObserver(()=>applyZ(false));zRO.observe(stage);
+let reTip=()=>{};
 // install helper: Android/Chrome get a real button; iPhone gets a Share tip; in-app browsers (LINE, Instagram…) get "open in browser"
 {
   const inst=document.getElementById('inst'),instt=document.getElementById('instt'),instb=document.getElementById('instb'),ua=navigator.userAgent;
@@ -323,19 +360,44 @@ const zRO=new ResizeObserver(()=>applyZ(false));zRO.observe(stage);
   const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
   const inApp=/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|WhatsApp|; wv\)/i.test(ua);
   let closed=false;try{closed=localStorage.getItem('advent-install-x')==='1'}catch(e){}
-  let deferred=null;
-  const show=html=>{if(closed||appMode()==='app')return;instt.innerHTML=html;inst.hidden=false};
+  let deferred=null,tip='',tipV=null;
+  const show=(k,v)=>{if(closed||appMode()==='app')return;tip=k;tipV=v;instt.innerHTML=t(k,v);inst.hidden=false};
+  reTip=()=>{if(tip)instt.innerHTML=t(tip,tipV)};
   const hide=()=>{inst.hidden=true};
   document.getElementById('instx').addEventListener('click',()=>{hide();closed=true;try{localStorage.setItem('advent-install-x','1')}catch(e){}log('install-close')});
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;instb.hidden=false;show('Play it as an app on your phone:')});
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;instb.hidden=false;show('installLead')});
   instb.addEventListener('click',()=>{if(!deferred)return;deferred.prompt();deferred.userChoice.then(c=>{log('install-button',0,c.outcome);if(c.outcome==='accepted')hide()}).catch(()=>{});deferred=null;instb.hidden=true});
   window.addEventListener('appinstalled',()=>{hide();log('install',0,'installed')});
-  if(inApp)show('To get it as an app, open this page in '+(ios?'Safari':'Chrome')+': tap the menu (&#8943; or &#8942;) and choose &ldquo;Open in browser&rdquo;.');
-  else if(ios)show(/CriOS|FxiOS|EdgiOS/.test(ua)
-    ?'Get it as an app: tap '+SHARE+' Share in the address bar, then &ldquo;Add to Home Screen&rdquo;.'
-    :'Get it as an app: tap '+SHARE+' Share, then &ldquo;Add to Home Screen&rdquo;.');
-  else if(android)setTimeout(()=>{if(!deferred&&inst.hidden)show('Get it as an app: open the browser menu &#8942; and choose &ldquo;Install app&rdquo; or &ldquo;Add to Home screen&rdquo;.')},4000);
+  if(inApp)show('installInApp',{browser:ios?'Safari':'Chrome'});
+  else if(ios)show(/CriOS|FxiOS|EdgiOS/.test(ua)?'installIosBar':'installIos',{share:SHARE});
+  else if(android)setTimeout(()=>{if(!deferred&&inst.hidden)show('installAndroid')},4000);
 }
+// language: the flags page on the first visit, the small flag button to change it later
+function applyLang(){
+  document.documentElement.lang=HTML_LANG[L()];
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=t(e.dataset.i18nPh)});
+  document.querySelectorAll('[data-i18n-aria]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.i18nAria))});
+  nums.querySelectorAll('.n').forEach(n=>n.setAttribute('aria-label',t('hiddenNumber')));
+  rv.textContent=stage.classList.contains('rv')?t('hideAll'):t('showAll');
+  count();reTip();
+  document.getElementById('langb').innerHTML=flag(L());
+  document.querySelectorAll('.flag').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  if(!gift.hidden&&cur)showGift(cur);
+}
+{
+  const page=document.getElementById('lang'),flags=document.getElementById('flags'),langx=document.getElementById('langx');
+  LANGS.forEach(([c,name])=>{const b=document.createElement('button');b.type='button';b.className='flag';b.dataset.l=c;b.lang=HTML_LANG[c];
+    b.innerHTML=flag(c)+'<span>'+name+'</span>';
+    b.addEventListener('click',()=>{const changed=c!==lang;lang=c;try{localStorage.setItem('advent-lang',c)}catch(e){}
+      page.hidden=true;applyLang();if(changed)log('language',0,c);if(needName&&!who)ask.hidden=false});
+    flags.appendChild(b)});
+  const open=first=>{langx.hidden=first;page.hidden=false};
+  document.getElementById('langb').addEventListener('click',()=>open(false));
+  langx.addEventListener('click',()=>{page.hidden=true});
+  if(!lang)open(true);
+}
+applyLang();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const cv=document.getElementById('snow'),cx=cv.getContext('2d');
 const still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
