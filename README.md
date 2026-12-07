@@ -43,7 +43,6 @@ Phones that installed the app get the new version the next time they open it wit
 
 ### Testing tricks
 
-- Open `http://localhost:8000/#peek` to unlock all 24 days in that tab (also works on the live site; don't share that link).
 - Open `#day-7` to jump straight to a present.
 - "Start over" in the page clears found numbers. Opened presents are stored under the `advent-opened` key in localStorage.
 

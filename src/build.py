@@ -14,6 +14,7 @@ from spots import SPOTS
 # ---- settings -------------------------------------------------------------
 SITE_URL = 'https://nponsa.github.io/advent/'  # public address, used for the link preview in LINE etc.
 TRACK_URL = 'https://script.google.com/macros/s/AKfycbxL42xK3zHouRpow1ADRzNVLF3BbPolMeSuChmcW_48y250CCT4W1jasB0YrN-j_Igy/exec'           # Google Apps Script web-app URL (ends in /exec). Empty = no tracking at all. See tracking/apps-script.gs
+PEEK = {"s": "fbcdb58297d2b9ab1c5967c137c2b3fd", "i": 200000, "h": "93aebf79fe091d0884e9bbbadf9a04f426dfa742dd9556ec81665d424c79a464"}              # scrambled peek password, set by running: python3 src/set_peek.py  (None = #peek is switched off)
 SIZE_SCALE = 1.95        # multiply every number's size in spots.py (bigger = easier)
 DARKEN = 0.48            # on light objects, number lightness = object lightness * DARKEN (lower = more contrast)
 LIGHTEN = (1.8, 0.16)    # on dark objects, lightness * a + b (higher = more contrast)
@@ -60,7 +61,8 @@ html = (html.replace('__DAYS__', (SRC / 'days.js').read_text())
             .replace('__SPOTS__', json.dumps(spots))
             .replace('__W__', str(W)).replace('__H__', str(H))
             .replace('__SITE__', SITE_URL)
-            .replace('__TRACK__', json.dumps(TRACK_URL)))
+            .replace('__TRACK__', json.dumps(TRACK_URL))
+            .replace('__PEEK__', json.dumps(PEEK)))
 (OUT / 'index.html').write_text(html)
 
 # sounds (fire crackling, page turn), copied as is
