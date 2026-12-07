@@ -65,6 +65,15 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 .bar button{font:inherit;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #5b7a52;background:#1d3a28;color:var(--ink);cursor:pointer}
 .bar button:hover{background:#26492f}
 .bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* "get it as an app" helper under the bar: a real install button (Android) or a short tip (iPhone, in-app browsers) */
+.inst{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;width:min(100%,520px);margin:14px auto 0;padding:8px 6px 8px 16px;border:1px dashed #5b7a52;border-radius:14px;background:rgba(29,58,40,.6);font-size:15px;line-height:1.45;text-align:center}
+.inst[hidden]{display:none}
+#instt{flex:1 1 220px}
+#instt svg{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#instb{font:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:var(--gold);color:#2b1a0e;font-weight:700;cursor:pointer}
+#instb[hidden]{display:none}
+#instx{font:inherit;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;font-size:18px}
+#instb:focus-visible,#instx:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .stage{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .stage.zoomed{touch-action:none}
 .pz{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
@@ -148,6 +157,7 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:clam
 <div class="toast" id="toast"></div>
 </div>
 <div class="bar"><span id="ct">Found 0 of 24</span><button id="rv" type="button">Show all numbers</button><button id="hn" type="button">Give me a hint</button><button id="rs" type="button">Start over</button></div>
+<div class="inst" id="inst" hidden><span id="instt"></span><button id="instb" type="button" hidden>&#128242; Install app</button><button id="instx" type="button" aria-label="Close">&#10005;</button></div>
 </div>
 <section id="gift" hidden>
 <button id="back" class="back" type="button">&larr; Back to the room</button>
@@ -332,6 +342,26 @@ stage.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.
 stage.addEventListener('dblclick',e=>e.preventDefault());
 zout.addEventListener('click',e=>{e.stopPropagation();zs=1;zx=0;zy=0;applyZ(true)});
 const zRO=new ResizeObserver(()=>applyZ(false));zRO.observe(stage);
+// install helper: Android/Chrome get a real button; iPhone gets a Share tip; in-app browsers (LINE, Instagram…) get "open in browser"
+{
+  const inst=document.getElementById('inst'),instt=document.getElementById('instt'),instb=document.getElementById('instb'),ua=navigator.userAgent;
+  const SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11v9h12v-9"/></svg>';
+  const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+  const inApp=/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|WhatsApp|; wv\)/i.test(ua);
+  let closed=false;try{closed=localStorage.getItem('advent-install-x')==='1'}catch(e){}
+  let deferred=null;
+  const show=html=>{if(closed||appMode()==='app')return;instt.innerHTML=html;inst.hidden=false};
+  const hide=()=>{inst.hidden=true};
+  document.getElementById('instx').addEventListener('click',()=>{hide();closed=true;try{localStorage.setItem('advent-install-x','1')}catch(e){}log('install-close')});
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;instb.hidden=false;show('Play it as an app on your phone:')});
+  instb.addEventListener('click',()=>{if(!deferred)return;deferred.prompt();deferred.userChoice.then(c=>{log('install-button',0,c.outcome);if(c.outcome==='accepted')hide()}).catch(()=>{});deferred=null;instb.hidden=true});
+  window.addEventListener('appinstalled',()=>{hide();log('install',0,'installed')});
+  if(inApp)show('To get it as an app, open this page in '+(ios?'Safari':'Chrome')+': tap the menu (&#8943; or &#8942;) and choose &ldquo;Open in browser&rdquo;.');
+  else if(ios)show(/CriOS|FxiOS|EdgiOS/.test(ua)
+    ?'Get it as an app: tap '+SHARE+' Share in the address bar, then &ldquo;Add to Home Screen&rdquo;.'
+    :'Get it as an app: tap '+SHARE+' Share, then &ldquo;Add to Home Screen&rdquo;.');
+  else if(android)setTimeout(()=>{if(!deferred&&inst.hidden)show('Get it as an app: open the browser menu &#8942; and choose &ldquo;Install app&rdquo; or &ldquo;Add to Home screen&rdquo;.')},4000);
+}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const cv=document.getElementById('snow'),cx=cv.getContext('2d');
 const still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
