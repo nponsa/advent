@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13291c">
+<meta name="color-scheme" content="dark">
 <meta name="description" content="24 numbers are hidden in a cozy Christmas room. Find one each day of December and unwrap its present.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -27,6 +28,8 @@
    COLOUR/TYPE: pine green ground, candle gold accent, cream text; Cormorant Garamond
    LAYOUT: short title, the scene as large as the screen allows, a slim bar below */
 :root{color-scheme:dark;--bg:#13291c;--ink:#f6ecd6;--gold:#ffd54a;--muted:#cdbf9f}
+/* the page is already dark: this tells browsers with a forced dark mode (Samsung Internet, Chrome) not to recolour it */
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#13291c;--ink:#f6ecd6;--gold:#ffd54a;--muted:#cdbf9f}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:16px/1.5 Georgia,serif;overflow-x:clip;
  background-color:var(--bg);background-image:repeating-linear-gradient(60deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px),repeating-linear-gradient(-60deg,rgba(0,0,0,.08) 0 6px,transparent 6px 12px)}
